@@ -25,7 +25,8 @@ M3U Loader is only a player and comes with no channels. Add playlists you are al
 ### TV
 
 1. Install **Downloader** (by AFTVnews) from the Play Store on the TV.
-2. Open it and type this address:
+2. Open it and type the code **`3405748`**. If a page says it is redirecting, wait a few seconds.
+   The code stands for this address, which also works:
    `github.com/gnclVZ1/m3u-loader/releases/latest/download/M3U-Loader-tv.apk`
 3. When the file is there, choose **Install**. The first time, the TV asks whether Downloader may install apps: choose **Settings**, switch Downloader on, and go back.
 
