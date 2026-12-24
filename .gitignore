@@ -1,0 +1,23 @@
+# Built files
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.ipa
+*.zip
+
+# This computer only
+local.properties
+.DS_Store
+xcuserdata/
+.idea/
+
+# Never publish a signing key
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Demo files made by android/tools/make_fixtures.py
+android/fixtures/

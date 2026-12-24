@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # only used to add the iPhone app to a release
+
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+        working-directory: android
+
+  apple:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test.sh
+      - run: ./build-mac.sh
+      # Not signed: Sideloadly or AltStore sign it with the Apple ID of whoever installs it.
+      - name: Build for iPhone
+        run: |
+          xcodebuild -project M3ULoader.xcodeproj -target "M3U Loader" -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build/ios" MARKETING_VERSION="$(cat ../VERSION)" CODE_SIGNING_ALLOWED=NO
+          mkdir build/Payload
+          cp -R "build/ios/Release-iphoneos/M3U Loader.app" build/Payload/
+          cd build && zip -qry M3U-Loader-iphone.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple
+          path: |
+            apple/build/M3U-Loader-mac.zip
+            apple/build/M3U-Loader-iphone.ipa
+      - name: Add the iPhone app to the release
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" build/M3U-Loader-iphone.ipa --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
